@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PlantVillage Leaf Disease Predictor</title>
+</head>
+<body>
+    <h2>PlantVillage Leaf Disease Predictor</h2>
+    <input type="file" id="fileInput" accept="image/*"/>
+    <button onclick="uploadImage()">Predict</button>
+
+    <h3 id="result"></h3>
+
+    <script>
+        async function uploadImage() {
+            const fileInput = document.getElementById("fileInput");
+            const file = fileInput.files[0];
+            if (!file) {
+                alert("Please select an image first!");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("file", file);
+
+            try {
+                const response = await fetch("http://127.0.0.1:8000/predict", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+                document.getElementById("result").innerText = "Prediction: " + (data.predicted_class || data.error);
+            } catch (err) {
+                document.getElementById("result").innerText = "Error: " + err;
+            }
+        }
+    </script>
+</body>
+</html>
